@@ -60,6 +60,10 @@ import com.hjq.language.MultiLanguages
 import com.hjq.language.OnLanguageListener
 import com.king.location.LocationClient
 import com.xuexiang.xutil.file.FileUtils
+import me.jessyan.autosize.AutoAdaptStrategy
+import me.jessyan.autosize.AutoSize
+import me.jessyan.autosize.AutoSizeConfig
+import me.jessyan.autosize.DefaultAutoAdaptStrategy
 import frpclib.Frpclib
 import io.reactivex.Observable
 import io.reactivex.android.schedulers.AndroidSchedulers
@@ -327,6 +331,16 @@ class App : Application(), CactusCallback, Configuration.Provider by Core {
      * 初始化基础库
      */
     private fun initLibs() {
+        // 平板（最小宽度 >= 600dp）取消按 360dp 手机设计图的缩放，避免控件被过度放大
+        AutoSize.checkAndInit(this)
+        val defaultAdaptStrategy = DefaultAutoAdaptStrategy()
+        AutoSizeConfig.getInstance().setAutoAdaptStrategy(AutoAdaptStrategy { target, activity ->
+            if (activity.resources.configuration.smallestScreenWidthDp >= 600) {
+                AutoSize.cancelAdapt(activity)
+            } else {
+                defaultAdaptStrategy.applyAdapt(target, activity)
+            }
+        })
         Core.init(this)
         // 配置文件初始化
         SharedPreference.init(applicationContext)

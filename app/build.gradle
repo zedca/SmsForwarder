@@ -43,6 +43,15 @@ gradle.projectsEvaluated {
     }
 }
 
+configurations.all {
+    // 16KB 页面大小兼容：2.5.2 的 libconscrypt_jni.so 仅 4KB 段对齐，2.5.3 起为 16KB
+    resolutionStrategy.eachDependency { details ->
+        if (details.requested.group == 'org.conscrypt' && details.requested.name == 'conscrypt-android') {
+            details.useVersion '2.5.3'
+        }
+    }
+}
+
 android {
     buildToolsVersion build_versions.build_tools
     compileSdkVersion build_versions.target_sdk
