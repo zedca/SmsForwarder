@@ -86,8 +86,11 @@ class SettingUtils private constructor() {
         //是否不在最近任务列表中显示
         var enableExcludeFromRecents: Boolean by SharedPreference(SP_ENABLE_EXCLUDE_FROM_RECENTS, false)
 
-        //是否启用Cactus增强保活措施
-        var enableCactus: Boolean by SharedPreference(SP_ENABLE_CACTUS, false)
+        //是否启用Cactus增强保活措施（默认开启双进程前台服务与 JobScheduler 守护）
+        var enableCactus: Boolean by SharedPreference(SP_ENABLE_CACTUS, true)
+
+        //是否已引导过忽略电池优化
+        var batteryOptimizationTipShown: Boolean by SharedPreference(SP_BATTERY_OPTIMIZATION_TIP_SHOWN, false)
 
         //是否播放静音音乐
         var enablePlaySilenceMusic: Boolean by SharedPreference(SP_ENABLE_PLAY_SILENCE_MUSIC, false)

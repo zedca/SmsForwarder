@@ -1,6 +1,7 @@
 package cn.ppps.forwarder.service
 
 import android.annotation.SuppressLint
+import android.app.AlarmManager
 import android.app.Notification
 import android.app.NotificationChannel
 import android.app.NotificationManager
@@ -14,6 +15,8 @@ import android.media.AudioManager
 import android.media.MediaPlayer
 import android.os.Build
 import android.os.IBinder
+import android.os.SystemClock
+import android.content.pm.ServiceInfo
 import android.text.TextUtils
 import androidx.core.app.NotificationCompat
 import androidx.lifecycle.Observer
@@ -23,6 +26,7 @@ import cn.ppps.forwarder.App
 import cn.ppps.forwarder.R
 import cn.ppps.forwarder.activity.MainActivity
 import cn.ppps.forwarder.core.Core
+import cn.ppps.forwarder.receiver.ServiceRestartReceiver
 import cn.ppps.forwarder.entity.action.AlarmSetting
 import cn.ppps.forwarder.utils.ACTION_START
 import cn.ppps.forwarder.utils.ACTION_STOP
@@ -248,6 +252,29 @@ class ForegroundService : Service() {
         return START_STICKY
     }
 
+    override fun onTaskRemoved(rootIntent: Intent?) {
+        super.onTaskRemoved(rootIntent)
+        if (SettingUtils.enablePureClientMode) return
+        // 划掉最近任务时延迟拉起，避免直接在后台启动服务被系统拒绝
+        try {
+            val alarmManager = getSystemService(ALARM_SERVICE) as? AlarmManager ?: return
+            val flags = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) {
+                PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
+            } else {
+                PendingIntent.FLAG_UPDATE_CURRENT
+            }
+            val pendingIntent = PendingIntent.getBroadcast(
+                this,
+                0,
+                Intent(this, ServiceRestartReceiver::class.java).setAction(ACTION_START),
+                flags
+            )
+            alarmManager.set(AlarmManager.ELAPSED_REALTIME_WAKEUP, SystemClock.elapsedRealtime() + 1000, pendingIntent)
+        } catch (e: Exception) {
+            handleException(e, "onTaskRemoved")
+        }
+    }
+
     override fun onDestroy() {
         //非纯客户端模式
         if (!SettingUtils.enablePureClientMode) stopForegroundService()
@@ -266,7 +293,11 @@ class ForegroundService : Service() {
         isRunning = true
 
         val notification = createNotification(foregroundNotificationContent())
-        startForeground(FRONT_NOTIFY_ID, notification)
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
+            startForeground(FRONT_NOTIFY_ID, notification, ServiceInfo.FOREGROUND_SERVICE_TYPE_DATA_SYNC)
+        } else {
+            startForeground(FRONT_NOTIFY_ID, notification)
+        }
 
         try {
             //开关通知监听服务

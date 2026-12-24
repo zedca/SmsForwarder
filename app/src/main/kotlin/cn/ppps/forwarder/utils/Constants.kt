@@ -100,6 +100,7 @@ const val SP_BLUETOOTH_SCAN_INTERVAL = "bluetooth_scan_interval"
 const val SP_BLUETOOTH_IGNORE_ANONYMOUS = "bluetooth_ignore_anonymous"
 
 const val SP_ENABLE_CACTUS = "enable_cactus"
+const val SP_BATTERY_OPTIMIZATION_TIP_SHOWN = "battery_optimization_tip_shown"
 const val CACTUS_TIMER = "cactus_timer"
 const val CACTUS_LAST_TIMER = "cactus_last_timer"
 const val CACTUS_DATE = "cactus_date"

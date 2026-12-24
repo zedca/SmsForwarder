@@ -50,6 +50,9 @@
     <uses-permission android:name="android.permission.GET_ACCOUNTS" />
     <!--Android 9（API 级别 28）或更高版本并使用前台服务，则其必须请求 FOREGROUND_SERVICE 权限-->
     <uses-permission android:name="android.permission.FOREGROUND_SERVICE" />
+    <uses-permission
+        android:name="android.permission.FOREGROUND_SERVICE_DATA_SYNC"
+        tools:targetApi="34" />
     <uses-permission android:name="android.permission.REQUEST_IGNORE_BATTERY_OPTIMIZATIONS" />
     <uses-permission
         android:name="android.permission.BATTERY_STATS"
@@ -243,7 +246,9 @@
             android:exported="false" />
         <service
             android:name=".service.ForegroundService"
-            android:enabled="true" />
+            android:enabled="true"
+            android:foregroundServiceType="dataSync"
+            android:stopWithTask="false" />
         <service
             android:name=".service.HttpServerService"
             android:enabled="true" />
@@ -261,6 +266,15 @@
                 <action android:name="android.service.notification.NotificationListenerService" />
             </intent-filter>
         </service>
+        <!-- 收紧 Cactus 库默认导出的保活服务，仅允许同 UID 组件访问 -->
+        <service
+            android:name="com.gyf.cactus.service.LocalService"
+            android:exported="false"
+            tools:replace="android:exported" />
+        <service
+            android:name="com.gyf.cactus.service.RemoteService"
+            android:exported="false"
+            tools:replace="android:exported" />
 
         <receiver
             android:name=".receiver.BatteryReceiver"
@@ -306,6 +320,10 @@
                 <action android:name="android.intent.action.LOCKED_BOOT_COMPLETED" />
             </intent-filter>
         </receiver>
+        <receiver
+            android:name=".receiver.ServiceRestartReceiver"
+            android:enabled="true"
+            android:exported="false" />
         <receiver
             android:name=".receiver.CallReceiver"
             android:exported="true"
@@ -354,6 +372,7 @@
         </receiver>
         <receiver
             android:name=".receiver.SmsReceiver"
+            android:directBootAware="true"
             android:exported="true"
             android:permission="android.permission.BROADCAST_SMS"
             tools:ignore="IntentFilterExportedReceiver">

@@ -42,6 +42,7 @@ import cn.ppps.forwarder.utils.CommonUtils.Companion.restartApplication
 import cn.ppps.forwarder.utils.EVENT_LOAD_APP_LIST
 import cn.ppps.forwarder.utils.FRPC_LIB_DOWNLOAD_URL
 import cn.ppps.forwarder.utils.FRPC_LIB_VERSION
+import cn.ppps.forwarder.utils.KeepAliveUtils
 import cn.ppps.forwarder.utils.Log
 import cn.ppps.forwarder.utils.SettingUtils
 import cn.ppps.forwarder.utils.XToastUtils
@@ -134,6 +135,11 @@ class MainActivity : BaseActivity<ActivityMainBinding?>(), DrawerAdapter.OnItemS
                         } else {
                             startService(serviceIntent)
                         }
+                    }
+                    //首次引导关闭电池优化，避免 Doze 限制后台存活
+                    if (!SettingUtils.batteryOptimizationTipShown && !KeepAliveUtils.isIgnoreBatteryOptimization(this@MainActivity)) {
+                        SettingUtils.batteryOptimizationTipShown = true
+                        KeepAliveUtils.ignoreBatteryOptimization(this@MainActivity)
                     }
                 }
             })
